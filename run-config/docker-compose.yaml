@@ -1,6 +1,6 @@
 services:
   relay:
-    image: ghcr.io/t7tran/mail-relay:3.0.0
+    image: ghcr.io/t7tran/mail-relay:3.2.0
     environment:
       EXT_RELAY_HOST: emailrelay
       EXT_RELAY_PORT: 587

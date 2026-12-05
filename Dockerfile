@@ -1,4 +1,4 @@
-FROM alpine:3.23.2
+FROM alpine:3.25.0
 
 ENV EXT_RELAY_HOST=email-smtp.us-east-1.amazonaws.com \
     EXT_RELAY_PORT=25 \
