@@ -9,6 +9,22 @@ fi
 
 echo $RELAY_HOST_NAME > /etc/mailname
 
+# STARTTLS for clients. Postfix offers it whenever the security level isn't "none", and then fails
+# every handshake ("454 TLS not available due to local problem") if it can't read the certificate,
+# the key, or a CA file it's given. The CA file only verifies client certificates, which the relay
+# never asks for, so a missing one is dropped; a missing certificate is left to fail, loudly
+if [ "${SERVER_SEC_LEVEL:-none}" != "none" ]; then
+	for f in "$SERVER_CERT_FILE" "$SERVER_KEY_FILE"; do
+		if [ ! -r "$f" ]; then
+			echo "WARNING: SERVER_SEC_LEVEL=$SERVER_SEC_LEVEL but '$f' can't be read: STARTTLS will be offered and fail" >&2
+		fi
+	done
+fi
+if [ -n "$SERVER_CA_FILE" ] && [ ! -r "$SERVER_CA_FILE" ]; then
+	echo "WARNING: SERVER_CA_FILE '$SERVER_CA_FILE' can't be read, so it isn't used" >&2
+	export SERVER_CA_FILE=
+fi
+
 # Templates
 
 compile() {

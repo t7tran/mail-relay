@@ -29,6 +29,15 @@ Variables
 * `SMTP_PASSWORD=`: Password to connect to the external relay (required, otherwise the container fails to start)
 * `USE_TLS=`: Remote require tls. Might be "yes" or "no". Default: no.
 * `TLS_VERIFY=`: Trust level for checking the remote side cert. (none, may, encrypt, dane, dane-only, fingerprint, verify, secure). Default: may.
+* `SERVER_SEC_LEVEL=may`: STARTTLS for the relay's own clients (`none`, `may`, `encrypt`). Anything but `none` needs the two files below, or every handshake fails; the container warns at start when it can't read them.
+* `SERVER_CERT_FILE=/etc/ssl/smtp.pem`, `SERVER_KEY_FILE=/etc/ssl/smtp.key`: The certificate (with its chain) and key STARTTLS offers. Mount them; the image ships neither.
+* `SERVER_CA_FILE=`: CAs to verify client certificates against. The relay never asks for one, so leave it empty unless you change that; a file that can't be read is ignored.
+* `SERVER_TLS_PROTOCOLS`, `SERVER_TLS_MANDATORY_PROTOCOLS`: Postfix's `smtpd_tls_protocols` and `smtpd_tls_mandatory_protocols`, e.g. `>=TLSv1.2`.
+
+Logs
+----
+
+Postfix logs through rsyslog to `/var/log/mail.log`, readable by any user, so a sidecar can put it on its own stdout: `tail -n0 -F /var/log/mail.log`.
 
 Example
 -------
