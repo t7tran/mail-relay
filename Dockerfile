@@ -1,4 +1,4 @@
-FROM alpine:3.25.0
+FROM alpine:3.25.1
 
 ENV EXT_RELAY_HOST=email-smtp.us-east-1.amazonaws.com \
     EXT_RELAY_PORT=25 \
@@ -16,8 +16,9 @@ ENV EXT_RELAY_HOST=email-smtp.us-east-1.amazonaws.com \
 # Add files
 COPY ./rootfs /
 
-# Packages: update
-RUN apk --no-cache add postfix postfix-pcre ca-certificates libsasl cyrus-sasl supervisor rsyslog bash gomplate && \
+# Packages: update (the base image waits for its next release, so take the fixes published since)
+RUN apk --no-cache upgrade && \
+    apk --no-cache add postfix postfix-pcre ca-certificates libsasl cyrus-sasl supervisor rsyslog bash gomplate && \
     mkfifo /var/spool/postfix/public/pickup && \
     ln -s /etc/postfix/aliases /etc/aliases && \
     echo test1#2 | saslpasswd2 -c -p -n -u test.com test && \
